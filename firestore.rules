@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function casa() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['EMAIL_LELE', 'EMAIL_ELE'];
+    }
+    match /{document=**} {
+      allow read, write: if casa();
+    }
+  }
+}
