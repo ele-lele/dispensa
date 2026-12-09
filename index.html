@@ -151,6 +151,15 @@ nav.bar a.on{color:var(--ink);font-weight:600}
 .selln{display:flex;align-items:center;font-weight:600;font-size:16px;padding:10px 2px;color:var(--ink)}
 .two{display:grid;grid-template-columns:3fr 2fr;gap:8px}
 .scan.alt{background:var(--sf);color:var(--ink);border:1px solid var(--line)}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.pkb{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;min-height:56px;padding:6px 10px 6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.pkb small{grid-column:1;font-size:12px;color:var(--mut);font-weight:600}
+.pkb b{grid-column:1;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkb svg{grid-column:2;grid-row:1/3;color:var(--mut)}
+.pkb.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.pkp{margin-top:8px;padding:10px;border-radius:12px;background:var(--sf)}
+.pkp .chip:not(.on){background:var(--bg)}
+.lnk{background:none;border:0;padding:8px 2px;color:var(--mut);font-size:14px;text-decoration:underline;min-height:40px}
 .hint{font-size:13px;color:var(--mut);margin:6px 2px}
 @media(prefers-reduced-motion:no-preference){.pane{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style>
@@ -359,7 +368,7 @@ function vMan(v){
   <div><span>Open Food Facts</span><b>${esc(d.off||"non provato")}</b></div></div>
   <button class="scan" style="margin-top:10px;width:100%" id="testScan">${IC.cam} Prova la scansione</button>
   <div class="acts"><button class="btn big" id="logout">Esci</button></div>
-  <p class="hint">Codici prodotto salvati: ${Object.keys(S.products).length}. Versione 0.7.</p>`}
+  <p class="hint">Codici prodotto salvati: ${Object.keys(S.products).length}. Versione 0.8.</p>`}
 
 /* ---------- foglio aggiungi / modifica ---------- */
 let F=null;
@@ -375,13 +384,13 @@ function drawForm(){
   pane.innerHTML=`<h3>${n?"Aggiungi prodotto":"Modifica"}<button class="ib" id="fx" aria-label="Chiudi">${IC.x}</button></h3>
   ${n?`<div class="two"><button class="scan" id="scanB">${IC.cam} Scansiona</button><button class="scan alt" id="manB">Senza codice</button></div>`:""}
   ${F.msg?`<div class="note ${F.msgK||""}">${F.msg}</div>`:""}
-  <div ${F.manual?'style="display:none"':""}><label class="lbl" for="fe">Codice EAN</label><input class="fs" id="fe" inputmode="numeric" placeholder="Facoltativo, 13 cifre" value="${esc(F.ean)}"></div>
   <label class="lbl" for="fn">Prodotto</label><input class="fs" id="fn" placeholder="Es. Riso Carnaroli" value="${esc(F.name)}" autocomplete="off"><div id="sg"></div>
-  <label class="lbl" for="fo">Descrizione <span style="font-weight:400">(facoltativa)</span></label><input class="fs" id="fo" placeholder="Es. barattolo di vetro, fatto in casa" value="${esc(F.note||"")}" autocomplete="off">
-  <label class="lbl">Categoria</label><div class="chips wrap">${cats().map(c=>`<button class="chip ${F.cat===c.id?"on":""} ${F.sug===c.id&&F.cat!==c.id?"sug":""}" data-fcat="${esc(c.id)}">${esc(c.name)}</button>`).join("")}</div>
+  ${F.eanOpen?`<label class="lbl" for="fe">Codice a barre</label><input class="fs" id="fe" inputmode="numeric" placeholder="13 cifre" value="${esc(F.ean)}">`:`<input type="hidden" id="fe" value="${esc(F.ean)}"><button class="lnk" id="eanO">${F.ean?"Codice "+esc(F.ean)+" · modifica":"Scrivi il codice a barre a mano"}</button>`}
+  <input type="hidden" id="fo" value="${esc(F.note||"")}">
+  <div class="pk"><button class="pkb ${F.open==="cat"?"on":""}" data-open="cat"><small>Categoria</small><b>${F.cat?esc(catName(F.cat)):F.sug?esc(catName(F.sug))+" ?":"Scegli"}</b>${IC.dn}</button><button class="pkb ${F.open==="exp"?"on":""}" data-open="exp"><small>Scadenza</small><b>${F.exp?esc(fmtD(F.exp)):"Nessuna"}</b>${IC.dn}</button></div>
+  ${F.open==="cat"?`<div class="chips wrap pkp">${cats().map(c=>`<button class="chip ${F.cat===c.id?"on":""} ${F.sug===c.id&&F.cat!==c.id?"sug":""}" data-fcat="${esc(c.id)}">${esc(c.name)}</button>`).join("")}</div>`:""}
+  ${F.open==="exp"?`<div class="pkp"><div class="chips wrap">${exps.map(([l,q,u])=>`<button class="chip" data-fexp="${q}|${u}">+ ${l}</button>`).join("")}<button class="chip ${F.exp===""?"on":""}" data-fexp="">Nessuna</button></div><input class="fs" id="fd" type="date" value="${esc(F.exp)}"></div>`:`<input type="hidden" id="fd" value="${esc(F.exp)}">`}
   <label class="lbl">Posizione</label>${F.loc&&!F.mapOpen?`<div class="locsum" style="--zc:${esc(zcol(F.loc))}"><span class="zd"></span><b>${esc(pathTxt(F.loc))}</b><button class="btn sm" id="locC">Cambia</button></div>`:kitchen(F.loc,"pick",false)}
-  <label class="lbl">Scadenza</label><div class="chips wrap">${exps.map(([l,q,u])=>`<button class="chip" data-fexp="${q}|${u}">+ ${l}</button>`).join("")}<button class="chip ${F.exp===""?"on":""}" data-fexp="">Nessuna</button></div>
-  <input class="fs" id="fd" type="date" value="${esc(F.exp)}" style="margin-top:4px">
   <label class="lbl">Quantità</label><div class="qty"><button id="qm" aria-label="Meno">−</button><output id="qv">${F.qty}</output><button id="qp" aria-label="Più">+</button>
   ${n?"":`<span class="meta" style="margin-left:auto">Inserito il <input type="date" id="fa" value="${esc(F.added)}" style="border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg)"></span>`}</div>
   <div class="acts"><button class="btn pri big" id="fs">Salva</button>${n?'<button class="btn big" id="fs2">Salva e aggiungi altro</button>':'<button class="btn big danger" id="fdel">Elimina</button>'}<button class="btn big ghost" id="fc">Annulla</button></div>`;
@@ -495,7 +504,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-edi
   if(t.id==="sClose")return stopScanner();
   if(t.id==="sTorch"){const tr=stream?.getVideoTracks()[0];if(tr){S.torch=!S.torch;tr.applyConstraints({advanced:[{torch:S.torch}]}).catch(()=>{})}return}
   if(t.id==="scanB"){readForm();return openScanner(false)}
-  if(t.id==="manB"){readForm();F.manual=true;F.ean="";F.msg="Scrivi il nome, ad esempio «Barattolo di pesto», e se vuoi una descrizione. La prossima volta te lo propongo mentre scrivi.";F.msgK="";drawForm();setTimeout(()=>$("#fn")?.focus(),50);return}
+  if(t.id==="manB"){readForm();F.manual=true;F.ean="";F.msg="Scrivi il nome, ad esempio «Barattolo di pesto». La prossima volta te lo propongo mentre scrivi.";F.msgK="";drawForm();setTimeout(()=>$("#fn")?.focus(),50);return}
   if(ds.cons)return consume(ds.cons);
   if(ds.edit){const it=S.items.find(i=>i.id===ds.edit);if(it)openForm(it);return}
   if(ds.fc!==undefined){S.filtCat=ds.fc;return render()}
@@ -513,15 +522,18 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-edi
   if(!F)return;
   if(ds.pick){readForm();F.loc=ds.pick;S.kp=null;F.mapOpen=false;return drawForm()}
   if(t.id==="locC"){readForm();F.mapOpen=true;S.kp=null;return drawForm()}
-  if(ds.fcat){readForm();F.cat=ds.fcat;return drawForm()}
-  if(ds.fexp!==undefined){readForm();if(!ds.fexp)F.exp="";else{const[q,u]=ds.fexp.split("|");F.exp=addD(+q,u)}return drawForm()}
+  if(ds.fcat){readForm();F.cat=ds.fcat;F.open=null;return drawForm()}
+  if(ds.open){readForm();F.open=F.open===ds.open?null:ds.open;return drawForm()}
+  if(t.id==="eanO"){readForm();F.eanOpen=true;drawForm();setTimeout(()=>$("#fe")?.focus(),50);return}
+  if(ds.fexp!==undefined){readForm();if(!ds.fexp)F.exp="";else{const[q,u]=ds.fexp.split("|");F.exp=addD(+q,u)}F.open=null;return drawForm()}
   if(t.id==="qm"||t.id==="qp"){F.qty=Math.max(1,F.qty+(t.id==="qp"?1:-1));$("#qv").textContent=F.qty;return}
   if(t.id==="fs")return save(false);if(t.id==="fs2")return save(true);
   if(t.dataset.pk){const p=S.products[t.dataset.pk];readForm();F.name=p.name;F.cat=p.cat||F.cat;F.loc=p.loc||F.loc;F.ean=F.ean||p.ean||"";F.msg="Già visto: categoria e posizione precompilate.";F.msgK="ok";return drawForm()}
   if(t.id==="fdel"){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="Tocca ancora";return}const prev={...F};delete prev.isNew;store.delItem(F.id);close();toast("Eliminato",()=>store.item(prev))}
 });
 sheet.addEventListener("click",e=>{if(e.target===sheet)close()});
-document.addEventListener("change",e=>{if(e.target.id==="sPhoto"){onPhoto(e.target.files[0]);e.target.value=""}
+document.addEventListener("change",e=>{if(e.target.id==="fd"&&F){readForm();F.open=null;drawForm();return}
+  if(e.target.id==="sPhoto"){onPhoto(e.target.files[0]);e.target.value=""}
   if(e.target.id==="fe"&&F){readForm();if(F.ean&&eanOk(F.ean)&&!F.name)useCode(F.ean)}});
 document.addEventListener("input",e=>{if(e.target.id==="q")return render();
   if(e.target.id==="fn"&&F){const v=norm(e.target.value);const sg=$("#sg");if(!v){sg.innerHTML="";return}
