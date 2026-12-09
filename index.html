@@ -218,10 +218,10 @@ const PAL=["#5f7d5c","#b0603f","#4f7290","#9a6a3e","#a07d1c","#7a5d86","#3f7f7a"
 const zcol=id=>{const z=rootOf(id);if(!z)return"#8a8680";if(/^#[0-9a-f]{6}$/i.test(z.col||""))return z.col;return PAL[Math.max(0,kids("").indexOf(z))%PAL.length]};
 const cntAt=id=>S.items.filter(i=>i.loc===id).length;
 /* cucina stilizzata: misure in cm dallo schema, x da sinistra, y dall'alto */
-const KL={gcubi:[0,0,75,80],pc:[85,82,110,42],gterm:[0,130,60,85],forno:[360,140,60,75],d30:[420,0,30,215],d60:[450,0,60,215]};
+const KL={gcubi:[0,0,75,80],pc:[75,0,0,80],gterm:[0,130,60,85],forno:[360,140,60,75],d30:[420,0,30,215],d60:[450,0,60,215]};
 /* i mobili senza cibo (tra 75 e 360 cm) sono disegnati più stretti */
-const XS=.6,KX=x=>x<=75?x:x<=360?75+(x-75)*XS:75+285*XS+(x-360);const KWD=KX(540);
-const DECOR=[[75,0,95,80],[170,0,95,80],[265,0,95,80],[360,0,60,72],[60,130,45,85],[105,130,60,85],[165,130,45,85],[210,130,90,85],[300,130,60,85]];
+const XS=.12,PCW=34,KX=x=>x<=75?x:x<=360?75+PCW+(x-75)*XS:75+PCW+285*XS+(x-360);const KWD=KX(540);
+const DECOR=[[75,0,285,72],[360,0,60,72],[75,130,285,85]];
 const covered=id=>{let n=node(id),g=0;while(n&&g++<8){if(KL[n.id])return true;n=node(n.parent)}return false};
 const short=n=>{const m=String(n.name).match(/(\d+)\s*$/);return m?m[1]:String(n.name).split(/\s+/)[0].slice(0,7)};
 function kitchen(sel,attr,allFuture){
@@ -231,9 +231,9 @@ function kitchen(sel,attr,allFuture){
   g+=`<rect class="dc" x="${KX(511)}" y="1" width="28" height="213" rx="2" stroke-dasharray="3 3"/>`;
   g+=`<rect x="${KX(360)}" y="73" width="60" height="64" rx="2" fill="#2a2c2f"/><text x="${KX(390)}" y="108" class="lb" style="fill:#fff">Forno</text>`;
   g+=`<rect x="0" y="126" width="${KX(360)}" height="4" fill="#2a2c2f"/><rect x="0" y="215" width="${KX(510)}" height="6" class="pl"/>`;
-  g+=`<text x="${KX(255)}" y="121" class="lb mt">Lavello</text><text x="${KX(525)}" y="108" class="lb mt" transform="rotate(-90 ${KX(525)} 108)">Libreria</text>`;
+  g+=`<path d="M${KX(255)-3} 126v-11q0-4 4-4h4q3 0 3 3v2" fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-linecap="round"/><path d="M${KX(255)-5} 126h4" stroke="var(--mut)" stroke-width="1.6" stroke-linecap="round"/><text x="${KX(525)}" y="108" class="lb mt" transform="rotate(-90 ${KX(525)} 108)">Libreria</text>`;
   const lab=[];
-  for(const id of Object.keys(KL)){const n=node(id);if(!n)continue;const z=rootOf(id);if(z?.future&&!allFuture)continue;const[x,y,w,h]=R(KL[id]);const col=zcol(id);const ch=kids(id);
+  for(const id of Object.keys(KL)){const n=node(id);if(!n)continue;const z=rootOf(id);if(z?.future&&!allFuture)continue;const[x,y,w,h]=id==="pc"?[75,0,PCW,80]:id==="gterm"?[0,130,75+PCW,85]:R(KL[id]);const col=zcol(id);const ch=kids(id);
     const cols=ch.some(c=>kids(c.id).length)?ch.map(c=>kids(c.id).length?leaves(c.id):[c]):[ch.length?ch:[n]];const cw=w/cols.length;
     cols.forEach((L,i)=>{const bh=h/L.length;L.forEach((l,j)=>{const c=cntAt(l.id),on=l.id===sel;const bx=x+i*cw,by=y+j*bh;
       g+=`<g class="bd ${on?"on":""}" style="--zc:${esc(col)}" data-${attr}="${esc(l.id)}" role="button" tabindex="0" aria-label="${esc(pathTxt(l.id))}"><rect x="${bx+1.5}" y="${by+1.5}" width="${cw-3}" height="${bh-3}" rx="2.5"/><text x="${bx+cw/2}" y="${by+bh/2-(c?2:-2.5)}" class="lb">${esc(short(l))}</text>${c?`<text x="${bx+cw/2}" y="${by+bh/2+8}" class="ct">${c}</text>`:""}</g>`})});
@@ -275,13 +275,14 @@ function connect(){
     unsub.push(onSnapshot(collection(fs,"products"),s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.products=o},fail));
     unsub.push(onSnapshot(doc(fs,"config","main"),s=>{if(s.exists()){S.cfg=s.data();const m=migrate(S.cfg);if(m){S.cfg=m;if(!s.metadata.fromCache)setDoc(doc(fs,"config","main"),m).catch(console.warn)}}else if(!s.metadata.fromCache)seed();render()},fail));
   })}
-function migrate(c0){if((c0.v||1)>=2)return null;const c=JSON.parse(JSON.stringify(c0));const L=c.locs||(c.locs=[]);const f=id=>L.find(l=>l.id===id);
+function migrate(c0){const v=c0.v||1;if(v>=3)return null;const c=JSON.parse(JSON.stringify(c0));const L=c.locs||(c.locs=[]);const f=id=>L.find(l=>l.id===id);
   const put=(id,o)=>{const x=f(id);x?Object.assign(x,o):L.push({id,guess:false,future:false,...o})};
-  if(f("gcubi")){put("gcubi",{name:"Antine barattoli",guess:false});put("gcL",{name:"Sinistra",parent:"gcubi",o:0});put("gcR",{name:"Destra",parent:"gcubi",o:1});
+  if(v<2&&f("gcubi")){put("gcubi",{name:"Antine barattoli",guess:false});put("gcL",{name:"Sinistra",parent:"gcubi",o:0});put("gcR",{name:"Destra",parent:"gcubi",o:1});
     put("gcubi1",{name:"Antina 1",parent:"gcL",o:0,guess:false});put("gcubi2",{name:"Antina 2",parent:"gcL",o:1,guess:false});put("gcubi3",{name:"Antina 3",parent:"gcR",o:0});put("gcubi4",{name:"Antina 4",parent:"gcR",o:1})}
   if(!f("pc")){const roots=L.filter(l=>!l.parent).sort((a,b)=>(a.o||0)-(b.o||0));const i=roots.findIndex(r=>r.id==="giorno");const pc={id:"pc",name:"Sopra il piano cottura",parent:"",guess:true,future:false,col:"#7a5d86"};roots.splice(i<0?roots.length:i+1,0,pc);roots.forEach((r,k)=>r.o=k);L.push(pc);
-    put("pc1",{name:"Mensola alta",parent:"pc",o:0,guess:true});put("pc2",{name:"Spezie",parent:"pc",o:1,guess:true})}
-  c.v=2;return c}
+    put("pc1",{name:"Mensola",parent:"pc",o:0});put("pc2",{name:"Spezie",parent:"pc",o:1})}
+  if(f("pc")){put("pc",{name:"Mensole",guess:false});if(f("pc1"))put("pc1",{name:"Mensola",guess:false});if(f("pc2"))put("pc2",{name:"Spezie",guess:false})}
+  c.v=3;return c}
 async function seed(){try{const d=await getDocFromServer(doc(fs,"config","main"));if(!d.exists())await setDoc(doc(fs,"config","main"),{cats:DEF_CATS,locs:SEED_LOCS})}catch(e){console.warn(e)}}
 async function login(){try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){toast("Accesso non riuscito: "+(e.code||e.message))}}
 window.addEventListener("online",setSync);window.addEventListener("offline",setSync);
@@ -341,7 +342,7 @@ function vMan(v){
   <div><span>Open Food Facts</span><b>${esc(d.off||"non provato")}</b></div></div>
   <button class="scan" style="margin-top:10px;width:100%" id="testScan">${IC.cam} Prova la scansione</button>
   <div class="acts"><button class="btn big" id="logout">Esci</button></div>
-  <p class="hint">Codici prodotto salvati: ${Object.keys(S.products).length}. Versione 0.5.</p>`}
+  <p class="hint">Codici prodotto salvati: ${Object.keys(S.products).length}. Versione 0.6.</p>`}
 
 /* ---------- foglio aggiungi / modifica ---------- */
 let F=null;
