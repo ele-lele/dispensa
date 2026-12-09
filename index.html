@@ -132,11 +132,14 @@ nav.bar a.on{color:var(--ink);font-weight:600}
 .scanner .ctl .btn input{position:absolute;inset:0;opacity:0;font-size:0}
 .login{text-align:center;padding:40px 10px}
 .login p{color:var(--mut);max-width:36ch;margin:10px auto 22px}
-.kit{overflow-x:auto;margin:4px -4px 0;padding:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.kit svg{display:block}
+.kit{margin:4px 0 0}
+.kit svg{display:block;width:100%;height:auto;margin:0 auto}
+.knav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:4px;border-radius:12px;background:var(--sf)}
+.knav .ib{width:52px;height:44px;background:var(--bg)}
+.knav>span{text-align:center;font-size:15px}
 .kit .dc{fill:var(--sf);stroke:var(--line);stroke-width:1}
 .kit .pl{fill:var(--sf2)}
-.kit .lb{font:600 7.5px Inter,system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.kit .lb{font:600 8px Inter,system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
 .kit .lb.mt{fill:var(--mut);font-weight:500;font-size:6.5px}
 .kit .ct{font:500 6.5px Inter,system-ui,sans-serif;text-anchor:middle;fill:var(--mut)}
 .kit .zl{font:600 7px Inter,system-ui,sans-serif;text-anchor:middle}
@@ -190,7 +193,7 @@ condimenti:["olio","aceto","sale","pepe","spezi","origano","dado","brodo","maion
 snack:["cioccolat","patatin","cracker","grissin","taralli","snack","caramell","wafer","merendin","crostatin","mandorl","noci","pistacch","arachid","torta","pandoro","panettone","gelatin"],
 bevande:["acqua","succo","birra","vino","bibita","coca","aranciata","tè freddo","the freddo","spremut","bevanda","latte"],
 scorte:["carta","detersiv","scottex","tovagliol","sapone","sacchett","pellicola","alluminio","spugn","candeggin"]};
-const IC={up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg>',dn:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>',ed:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',add:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',cam:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>',x:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
+const IC={l:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 6-6 6 6 6"/></svg>',r:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>',up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg>',dn:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>',ed:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',add:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',cam:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>',x:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
 
 /* ---------- stato ---------- */
 const S={items:[],products:{},cfg:null,mode:"wait",db:null,filtCat:"",filtZone:"",diag:{}};
@@ -218,33 +221,47 @@ const PAL=["#5f7d5c","#b0603f","#4f7290","#9a6a3e","#a07d1c","#7a5d86","#3f7f7a"
 const zcol=id=>{const z=rootOf(id);if(!z)return"#8a8680";if(/^#[0-9a-f]{6}$/i.test(z.col||""))return z.col;return PAL[Math.max(0,kids("").indexOf(z))%PAL.length]};
 const cntAt=id=>S.items.filter(i=>i.loc===id).length;
 /* cucina stilizzata: misure in cm dallo schema, x da sinistra, y dall'alto */
-const KL={gcubi:[0,0,75,80],pc:[75,0,0,80],gterm:[0,130,60,85],forno:[360,140,60,75],d30:[420,0,30,215],d60:[450,0,60,215]};
-/* i mobili senza cibo (tra 75 e 360 cm) sono disegnati più stretti */
-const XS=.12,PCW=34,KX=x=>x<=75?x:x<=360?75+PCW+(x-75)*XS:75+PCW+285*XS+(x-360);const KWD=KX(540);
+const KL={gcubi:[0,0,75,80],pc:[75,0,0,80],gterm:[0,130,60,85],forno:[360,140,60,75],d30:[420,0,30,215],d60:[450,0,60,215],isola:[0,0,90,90]};
+const WALL=["gcubi","pc","gterm","forno","d30","d60"];
+/* i mobili senza cibo (tra 75 e 360 cm) sono disegnati quasi invisibili */
+const XS=.12,PCW=34,KX=x=>x<=75?x:x<=360?75+PCW+(x-75)*XS:75+PCW+285*XS+(x-360);
 const DECOR=[[75,0,285,72],[360,0,60,72],[75,130,285,85]];
 const covered=id=>{let n=node(id),g=0;while(n&&g++<8){if(KL[n.id])return true;n=node(n.parent)}return false};
 const short=n=>{const m=String(n.name).match(/(\d+)\s*$/);return m?m[1]:String(n.name).split(/\s+/)[0].slice(0,7)};
-function kitchen(sel,attr,allFuture){
-  const k=Math.max(1.3,Math.min(1.8,(Math.min(innerWidth,700)-48)/KWD));const W=KWD,H=248;
-  const R=([x,y,w,h])=>[KX(x),y,KX(x+w)-KX(x),h];
+function bands(id,[x,y,w,h],sel,attr){const n=node(id);const col=zcol(id);const ch=kids(id);let g="";
+  const cols=ch.some(c=>kids(c.id).length)?ch.map(c=>kids(c.id).length?leaves(c.id):[c]):[ch.length?ch:[n]];const cw=w/cols.length;
+  cols.forEach((L,i)=>{const bh=h/L.length;L.forEach((l,j)=>{const c=cntAt(l.id),on=l.id===sel;const bx=x+i*cw,by=y+j*bh;
+    g+=`<g class="bd ${on?"on":""}" style="--zc:${esc(col)}" data-${attr}="${esc(l.id)}" role="button" tabindex="0" aria-label="${esc(pathTxt(l.id))}"><rect x="${bx+1.5}" y="${by+1.5}" width="${cw-3}" height="${bh-3}" rx="2.5"/><text x="${bx+cw/2}" y="${by+bh/2-(c?2:-2.5)}" class="lb">${esc(short(l))}</text>${c?`<text x="${bx+cw/2}" y="${by+bh/2+8}" class="ct">${c}</text>`:""}</g>`})});
+  return{g,cols:cols.length}}
+const zlab=(x,y,txt,col)=>`<text x="${x}" y="${y}" class="zl" style="fill:${esc(col)}">${esc(txt)}</text>`;
+function wallSvg(sel,attr){
+  const W=KX(510),H=236;const R=([x,y,w,h])=>[KX(x),y,KX(x+w)-KX(x),h];
   let g=DECOR.map(d=>{const[x,y,w,h]=R(d);return`<rect class="dc" x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="2"/>`}).join("");
-  g+=`<rect class="dc" x="${KX(511)}" y="1" width="28" height="213" rx="2" stroke-dasharray="3 3"/>`;
   g+=`<rect x="${KX(360)}" y="73" width="60" height="64" rx="2" fill="#2a2c2f"/><text x="${KX(390)}" y="108" class="lb" style="fill:#fff">Forno</text>`;
-  g+=`<rect x="0" y="126" width="${KX(360)}" height="4" fill="#2a2c2f"/><rect x="0" y="215" width="${KX(510)}" height="6" class="pl"/>`;
-  g+=`<path d="M${KX(255)-3} 126v-11q0-4 4-4h4q3 0 3 3v2" fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-linecap="round"/><path d="M${KX(255)-5} 126h4" stroke="var(--mut)" stroke-width="1.6" stroke-linecap="round"/><text x="${KX(525)}" y="108" class="lb mt" transform="rotate(-90 ${KX(525)} 108)">Libreria</text>`;
-  const lab=[];
-  for(const id of Object.keys(KL)){const n=node(id);if(!n)continue;const z=rootOf(id);if(z?.future&&!allFuture)continue;const[x,y,w,h]=id==="pc"?[75,0,PCW,80]:id==="gterm"?[0,130,75+PCW,85]:R(KL[id]);const col=zcol(id);const ch=kids(id);
-    const cols=ch.some(c=>kids(c.id).length)?ch.map(c=>kids(c.id).length?leaves(c.id):[c]):[ch.length?ch:[n]];const cw=w/cols.length;
-    cols.forEach((L,i)=>{const bh=h/L.length;L.forEach((l,j)=>{const c=cntAt(l.id),on=l.id===sel;const bx=x+i*cw,by=y+j*bh;
-      g+=`<g class="bd ${on?"on":""}" style="--zc:${esc(col)}" data-${attr}="${esc(l.id)}" role="button" tabindex="0" aria-label="${esc(pathTxt(l.id))}"><rect x="${bx+1.5}" y="${by+1.5}" width="${cw-3}" height="${bh-3}" rx="2.5"/><text x="${bx+cw/2}" y="${by+bh/2-(c?2:-2.5)}" class="lb">${esc(short(l))}</text>${c?`<text x="${bx+cw/2}" y="${by+bh/2+8}" class="ct">${c}</text>`:""}</g>`})});
-    const nm=(id==="gcubi"||id==="gterm")?n.name.replace(/\s*\(.*\)/,""):(z&&z.id===id?z.name:n.name);const words=nm.split(" ");const mid=Math.ceil(words.length/2);
-    if(y<130){lab.push(`<text x="${x+w/2}" y="${y+h+(id==="pc"?0:9)}" class="zl" style="fill:${esc(col)}">${id==="pc"?"":esc(nm)}</text>`);continue}
-    lab.push(`<text x="${x+w/2}" y="232" class="zl" style="fill:${esc(col)}">${esc(words.slice(0,mid).join(" "))}</text><text x="${x+w/2}" y="242" class="zl" style="fill:${esc(col)}">${esc(words.slice(mid).join(" "))}</text>`)}
+  g+=`<rect x="0" y="126" width="${KX(360)}" height="4" fill="#2a2c2f"/><rect x="0" y="215" width="${W}" height="6" class="pl"/>`;
+  g+=`<path d="M${KX(255)-3} 126v-11q0-4 4-4h4q3 0 3 3v2" fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-linecap="round"/><path d="M${KX(255)-5} 126h4" stroke="var(--mut)" stroke-width="1.6" stroke-linecap="round"/>`;
+  for(const id of WALL){const n=node(id);if(!n)continue;const z=rootOf(id);const r=id==="pc"?[75,0,PCW,80]:id==="gterm"?[0,130,75+PCW,85]:R(KL[id]);
+    g+=bands(id,r,sel,attr).g;const col=zcol(id);const[x,y,w,h]=r;
+    if(id==="gcubi")g+=zlab(x+w/2,y+h+9,"Antine barattoli",col);
+    else if(y>=130||h>200){const nm=id==="gterm"?"Vano a giorno":(z&&z.id===id?z.name:n.name);const ws=nm.split(" ");const m=Math.ceil(ws.length/2);g+=zlab(x+w/2,y+h>=215?229:y+h+9,ws.slice(0,m).join(" "),col)+zlab(x+w/2,y+h>=215?235+3:y+h+17,ws.slice(m).join(" "),col)}}
+  return{svg:`<svg viewBox="0 0 ${W} ${H+6}" style="max-width:${Math.round(W*1.7)}px">${g}</svg>`}}
+function islandSvg(sel,attr){
+  const n=node("isola");if(!n)return null;const W=150,H=128,col=zcol("isola");
+  let g=`<rect x="20" y="14" width="110" height="5" rx="1.5" fill="#2a2c2f"/><rect x="24" y="111" width="102" height="5" class="pl"/>`;
+  const b=bands("isola",[30,20,90,90],sel,attr);g+=b.g;
+  const ch=kids("isola");if(b.cols>1)ch.forEach((c,i)=>g+=`<text x="${30+90/b.cols*(i+.5)}" y="11" class="lb mt">${esc(c.name)}</text>`);
+  g+=zlab(75,126,n.name+(n.future?" (futura)":"")+" · 90 cm",col);
+  return{svg:`<svg viewBox="0 0 ${W} ${H}" style="max-width:${W*2.4}px">${g}</svg>`}}
+function kitchen(sel,attr,allFuture){
   const rest=kids("").filter(z=>(allFuture||!z.future||rootOf(sel)?.id===z.id)&&(kids(z.id).length?leaves(z.id):[z]).some(l=>!covered(l.id)));
-  return`<div class="kit"><svg width="${Math.round(W*k)}" height="${Math.round(H*k)}" viewBox="0 0 ${W} ${H}">${g}${lab.join("")}</svg></div>
-  ${sel?`<div class="selln" style="--zc:${esc(zcol(sel))}"><span class="zd"></span>${esc(pathTxt(sel))}</div>`:'<p class="hint">Tocca il ripiano o il cassetto. Scorri di lato per vedere tutta la cucina.</p>'}
-  ${rest.length?`<label class="lbl">Altre zone</label>${kmap(sel,attr,allFuture,rest.map(z=>z.id))}`:""}`}
-function fitKit(sel){const kit=document.querySelector(".kit");if(!kit)return;const sv=kit.querySelector("svg");const k=sv.width.baseVal.value/KWD;const x=sel&&KX(KL[Object.keys(KL).find(id=>{let n=node(sel),g=0;while(n&&g++<8){if(n.id===id)return true;n=node(n.parent)}return false})]?.[0]??420);kit.scrollLeft=((x||KX(420))+30)*k-kit.clientWidth/2}
+  const pages=[{t:"Cucina",h:()=>wallSvg(sel,attr).svg}];
+  if(node("isola"))pages.push({t:"Dispensa bassa",h:()=>islandSvg(sel,attr).svg,has:id=>rootOf(id)?.id==="isola"});
+  if(rest.length)pages.push({t:"Altre zone",h:()=>kmap(sel,attr,allFuture,rest.map(z=>z.id)),has:id=>rest.some(z=>z.id===rootOf(id)?.id)});
+  if(S.kp==null||S.kp>=pages.length){const i=sel?pages.findIndex(p=>p.has&&p.has(sel)):-1;S.kp=i<0?0:i}
+  const p=pages[S.kp];
+  return`<div class="kit">${p.h()}</div>
+  ${pages.length>1?`<div class="knav"><button class="ib" data-kp="-1" aria-label="Precedente">${IC.l}</button><span><b>${esc(p.t)}</b> <span class="meta">${S.kp+1} di ${pages.length}</span></span><button class="ib" data-kp="1" aria-label="Successiva">${IC.r}</button></div>`:""}
+  ${sel?`<div class="selln" style="--zc:${esc(zcol(sel))}"><span class="zd"></span>${esc(pathTxt(sel))}</div>`:'<p class="hint">Tocca il ripiano o il cassetto.</p>'}`}
 function kmap(sel,attr,allFuture,only){
   const sh=n=>{const c=cntAt(n.id);return`<button class="sh ${n.id===sel?"on":""}" data-${attr}="${esc(n.id)}">${esc(n.name)}<i>${c?c+(c>1?" prodotti":" prodotto"):"vuoto"}</i></button>`};
   return`<div class="kmap">${kids("").filter(z=>(!only||only.includes(z.id))&&(allFuture||!z.future||rootOf(sel)?.id===z.id)).map(z=>{const ch=kids(z.id);const multi=ch.some(k=>kids(k.id).length);
@@ -316,7 +333,7 @@ function vList(v){
   <div class="chips"><button class="chip ${S.filtCat?"":"on"}" data-fc="">Tutte</button>${cats().map(c=>`<button class="chip ${S.filtCat===c.id?"on":""}" data-fc="${esc(c.id)}">${esc(c.name)}</button>`).join("")}</div>
   <div class="chips"><button class="chip ${S.filtZone?"":"on"}" data-fz="">Ovunque</button>${zones.map(z=>`<button class="chip ${S.filtZone===z.id?"on":""}" data-fz="${esc(z.id)}">${esc(z.name)}</button>`).join("")}</div>
   <div class="card">${list.map(i=>itemRow(i)).join("")||'<div class="empty">Nessun prodotto con questi filtri.</div>'}</div>`}
-function vPos(v){requestAnimationFrame(()=>fitKit(S.posSel));
+function vPos(v){
   const by={};S.items.forEach(i=>(by[i.loc]=by[i.loc]||[]).push(i));
   const leafHtml=n=>{const its=(by[n.id]||[]).sort(byExp);return`<div class="leaf"><div class="ln" style="--zc:${esc(zcol(n.id))}"><span class="zd"></span>${esc(n.name)}${n.guess?'<span class="tag t-guess">da confermare</span>':""}<span class="meta" style="margin-left:auto">${its.length||"vuoto"}</span></div>${its.length?`<ul>${its.map(i=>`<li data-edit="${esc(i.id)}">${esc(i.name)}${i.qty>1?" × "+esc(i.qty):""}<span>${i.exp?esc(fmtD(i.exp)):""}</span></li>`).join("")}</ul>`:""}</div>`};
   const sub=(n,depth)=>kids(n.id).length?`<div class="sub" style="padding-left:${14+depth*8}px">${esc(n.name)}${n.guess?' <span class="tag t-guess">da confermare</span>':""}</div>${kids(n.id).map(k=>sub(k,depth+1)).join("")}`:leafHtml(n);
@@ -342,18 +359,18 @@ function vMan(v){
   <div><span>Open Food Facts</span><b>${esc(d.off||"non provato")}</b></div></div>
   <button class="scan" style="margin-top:10px;width:100%" id="testScan">${IC.cam} Prova la scansione</button>
   <div class="acts"><button class="btn big" id="logout">Esci</button></div>
-  <p class="hint">Codici prodotto salvati: ${Object.keys(S.products).length}. Versione 0.6.</p>`}
+  <p class="hint">Codici prodotto salvati: ${Object.keys(S.products).length}. Versione 0.7.</p>`}
 
 /* ---------- foglio aggiungi / modifica ---------- */
 let F=null;
 const sheet=$("#sheet"),pane=$("#pane");
 const close=()=>{sheet.classList.remove("open");F=null};
 function locOptions(sel){const out=[];for(const z of kids("")){if(z.future&&!(sel&&rootOf(sel)?.id===z.id))continue;const ls=kids(z.id).length?leaves(z.id):[z];out.push(`<optgroup label="${esc(z.name)}">${ls.map(l=>`<option value="${esc(l.id)}" ${l.id===sel?"selected":""}>${esc(path(l.id).slice(1).join(" › ")||l.name)}</option>`).join("")}</optgroup>`)}return`<option value="">Scegli…</option>`+out.join("")}
-function openForm(it){
+function openForm(it){S.kp=null;
   F=it?{...it}:{id:uid(),name:"",ean:"",cat:"",qty:1,exp:"",loc:"",added:today(),isNew:true};
   F.msg=it?"":"";F.sug=it?"":"";drawForm();sheet.classList.add("open");
 }
-function drawForm(){requestAnimationFrame(()=>fitKit(F?.loc));
+function drawForm(){
   const n=F.isNew;const exps=[["1 sett.",7,"d"],["1 mese",1,"m"],["3 mesi",3,"m"],["6 mesi",6,"m"],["1 anno",12,"m"]];
   pane.innerHTML=`<h3>${n?"Aggiungi prodotto":"Modifica"}<button class="ib" id="fx" aria-label="Chiudi">${IC.x}</button></h3>
   ${n?`<div class="two"><button class="scan" id="scanB">${IC.cam} Scansiona</button><button class="scan alt" id="manB">Senza codice</button></div>`:""}
@@ -488,13 +505,14 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-edi
   if(ds.na!==undefined)return editNode("",ds.na);
   if(ds.cm){const[i,d]=ds.cm.split("|");return moveCat(i,+d)}
   if(ds.ce!==undefined)return editCat(ds.ce);
+  if(ds.kp){const d=+ds.kp;S.kp=(S.kp||0)+d;const n=document.querySelector(".knav .meta")?.textContent.match(/di (\d+)/);const tot=n?+n[1]:1;S.kp=(S.kp+tot)%tot;if(F){readForm();drawForm()}else render();return}
   if(ds.ps){S.posSel=S.posSel===ds.ps?"":ds.ps;render();const h=document.getElementById("psr");if(h)h.scrollIntoView({behavior:"smooth",block:"center"});return}
   if(ds.col){document.querySelectorAll("#nsw button").forEach(b=>b.classList.toggle("on",b===t));return}
   if(t.id==="toastU"){undo&&undo();undo=null;$("#toast").classList.remove("show");return}
   if(t.id==="fx"||t.id==="fc")return close();
   if(!F)return;
-  if(ds.pick){readForm();F.loc=ds.pick;F.mapOpen=false;return drawForm()}
-  if(t.id==="locC"){readForm();F.mapOpen=true;return drawForm()}
+  if(ds.pick){readForm();F.loc=ds.pick;S.kp=null;F.mapOpen=false;return drawForm()}
+  if(t.id==="locC"){readForm();F.mapOpen=true;S.kp=null;return drawForm()}
   if(ds.fcat){readForm();F.cat=ds.fcat;return drawForm()}
   if(ds.fexp!==undefined){readForm();if(!ds.fexp)F.exp="";else{const[q,u]=ds.fexp.split("|");F.exp=addD(+q,u)}return drawForm()}
   if(t.id==="qm"||t.id==="qp"){F.qty=Math.max(1,F.qty+(t.id==="qp"?1:-1));$("#qv").textContent=F.qty;return}
